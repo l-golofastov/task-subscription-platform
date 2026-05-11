@@ -1,0 +1,219 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-file-task-tables
+      author: app
+      changes:
+        - createTable:
+            tableName: file_tasks
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: type
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: file_name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: file_path
+                  type: varchar(2048)
+              - column:
+                  name: content_type
+                  type: varchar(120)
+              - column:
+                  name: size_bytes
+                  type: bigint
+              - column:
+                  name: priority
+                  type: integer
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: metadata_json
+                  type: text
+                  defaultValue: "{}"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: result_json
+                  type: text
+              - column:
+                  name: last_error
+                  type: text
+              - column:
+                  name: attempt_count
+                  type: integer
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: available_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: started_at
+                  type: timestamp with time zone
+              - column:
+                  name: completed_at
+                  type: timestamp with time zone
+              - column:
+                  name: version
+                  type: bigint
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+
+        - createTable:
+            tableName: file_task_status_history
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: task_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: previous_status
+                  type: varchar(32)
+              - column:
+                  name: new_status
+                  type: varchar(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: changed_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: reason
+                  type: varchar(512)
+                  constraints:
+                    nullable: false
+
+        - createTable:
+            tableName: file_task_events
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: task_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: type
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: message
+                  type: varchar(1024)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: details_json
+                  type: text
+                  defaultValue: "{}"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: file_task_status_history
+            baseColumnNames: task_id
+            referencedTableName: file_tasks
+            referencedColumnNames: id
+            constraintName: fk_file_task_status_history_task
+            onDelete: CASCADE
+
+        - addForeignKeyConstraint:
+            baseTableName: file_task_events
+            baseColumnNames: task_id
+            referencedTableName: file_tasks
+            referencedColumnNames: id
+            constraintName: fk_file_task_events_task
+            onDelete: CASCADE
+
+        - createIndex:
+            tableName: file_tasks
+            indexName: idx_file_tasks_queue
+            columns:
+              - column:
+                  name: status
+              - column:
+                  name: available_at
+              - column:
+                  name: priority
+              - column:
+                  name: created_at
+
+        - createIndex:
+            tableName: file_tasks
+            indexName: idx_file_tasks_type
+            columns:
+              - column:
+                  name: type
+
+        - createIndex:
+            tableName: file_tasks
+            indexName: idx_file_tasks_created_at
+            columns:
+              - column:
+                  name: created_at
+
+        - createIndex:
+            tableName: file_task_events
+            indexName: idx_file_task_events_task_created
+            columns:
+              - column:
+                  name: task_id
+              - column:
+                  name: created_at
+
+        - createIndex:
+            tableName: file_task_status_history
+            indexName: idx_file_task_status_history_task_changed
+            columns:
+              - column:
+                  name: task_id
+              - column:
+                  name: changed_at

@@ -1,0 +1,46 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: file-task-service
+  datasource:
+    url: jdbc:postgresql://localhost:5433/file_tasks
+    username: app
+    password: app
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+file-task:
+  processing:
+    max-concurrency: 4
+    batch-size: 4
+    max-attempts: 3
+    retry-delay: 3s
+    poll-interval: 500ms
+    simulated-duration: 200ms
+    stale-timeout: 5m
+    stale-check-delay-ms: 30000
+    auto-start: false

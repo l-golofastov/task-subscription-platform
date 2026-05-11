@@ -1,0 +1,30 @@
+services:
+  file-task-db:
+    image: postgres:18-alpine
+    container_name: file-task-db
+    environment:
+      POSTGRES_DB: file_tasks
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d file_tasks"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  subscription-db:
+    image: postgres:18-alpine
+    container_name: subscription-db
+    environment:
+      POSTGRES_DB: subscriptions
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+    ports:
+      - "5434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d subscriptions"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
